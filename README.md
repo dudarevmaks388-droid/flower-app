@@ -60,7 +60,7 @@
       align-items: center;
       justify-content: center;
       background:
-        radial-gradient(circle at 50% 46%, rgba(225, 29, 72, 0.16), rgba(127, 29, 29, 0.05) 38%, #000000 72%);
+        radial-gradient(circle at 50% 46%, rgba(225, 29, 72, 0.14), rgba(127, 29, 29, 0.04) 38%, #000000 72%);
     }
 
     #heart-wrap {
@@ -78,11 +78,19 @@
       width: 100%;
       height: 100%;
       pointer-events: none;
-      filter: drop-shadow(0 0 22px rgba(244, 63, 94, 0.35));
+      filter: drop-shadow(0 0 22px rgba(244, 63, 94, 0.32));
       opacity: 0;
-      transition: opacity 1.1s ease;
+      transition: opacity 1s ease;
     }
     #heart-glow.show { opacity: 1; }
+
+    #heart-clip {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      clip-path: url(#heart-clip-path);
+      -webkit-clip-path: url(#heart-clip-path);
+    }
 
     #heart-canvas {
       position: relative;
@@ -92,11 +100,11 @@
 
     .word {
       position: absolute;
-      transform: translate(-50%, -50%) scale(0.85);
+      transform: translate(-50%, -50%) scale(0.88);
       white-space: nowrap;
       font-weight: 600;
       opacity: 0;
-      transition: opacity 0.6s ease, transform 0.6s ease;
+      transition: opacity 0.55s ease, transform 0.55s ease;
       user-select: none;
       line-height: 1;
       unicode-bidi: isolate;
@@ -106,7 +114,7 @@
       transform: translate(-50%, -50%) scale(1);
     }
     .word.core {
-      text-shadow: 0 0 12px rgba(251, 113, 133, 0.55);
+      text-shadow: 0 0 12px rgba(251, 113, 133, 0.5);
     }
     .word.spark {
       animation: twinkle 3.2s ease-in-out infinite;
@@ -114,7 +122,7 @@
 
     @keyframes twinkle {
       0%, 100% { filter: brightness(0.92); }
-      50% { filter: brightness(1.38); }
+      50% { filter: brightness(1.35); }
     }
 
     .pulse {
@@ -122,7 +130,7 @@
     }
     @keyframes pulse {
       0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.035); }
+      50% { transform: scale(1.03); }
     }
 
     .replay-hint {
@@ -148,22 +156,27 @@
 
   <div id="heart-screen" class="screen hidden">
     <div id="heart-wrap" class="pulse">
-      <svg id="heart-glow" viewBox="-20 -20 40 38" aria-hidden="true">
+      <svg id="heart-glow" viewBox="0 0 440 420" aria-hidden="true">
         <defs>
-          <radialGradient id="hg" cx="50%" cy="42%" r="60%">
+          <clipPath id="heart-clip-path" clipPathUnits="objectBoundingBox">
+            <path id="heart-clip-d" />
+          </clipPath>
+          <radialGradient id="hg" cx="50%" cy="44%" r="58%">
             <stop offset="0%" stop-color="#fb7185" stop-opacity="0.22" />
-            <stop offset="65%" stop-color="#e11d48" stop-opacity="0.06" />
+            <stop offset="68%" stop-color="#e11d48" stop-opacity="0.06" />
             <stop offset="100%" stop-color="#000000" stop-opacity="0" />
           </radialGradient>
         </defs>
         <path
           id="heart-path"
           fill="url(#hg)"
-          stroke="rgba(244, 63, 94, 0.35)"
-          stroke-width="0.35"
+          stroke="rgba(244, 63, 94, 0.45)"
+          stroke-width="2"
         />
       </svg>
-      <div id="heart-canvas"></div>
+      <div id="heart-clip">
+        <div id="heart-canvas"></div>
+      </div>
     </div>
     <div class="replay-hint">нажми по сердцу, чтобы обновить узор</div>
   </div>
@@ -177,18 +190,23 @@
       tg.setHeaderColor?.("#000000");
     }
 
-    // 40+ языков
+    // 70+ языков и диалектов
     const phrases = [
       "Я тебя люблю", "I love you", "Te amo", "Je t'aime", "Ich liebe dich",
       "Ti amo", "Eu te amo", "Seni seviyorum", "사랑해", "愛してる",
-      "我爱你", "Kocham cię", "Miluji tě", "Ľúbim ťa", "Szeretlek",
-      "Te iubesc", "Volim te", "Ljubim te", "Те сакам", "Обичам те",
-      "Jag älskar dig", "Jeg elsker deg", "Rakastan sinua", "Ik hou van jou",
-      "Aš tave myliu", "Es tevi mīlu", "Ma armastan sind", "Aloha au ia 'oe",
-      "Anh yêu em", "ฉันรักคุณ", "Aku cinta kamu", "Mahal kita", "Ngiyakuthanda",
-      "أحبك", "אני אוהב אותך", "मैं तुमसे प्यार करता हूँ", "நான் உன்னை காதலிக்கிறேன்",
-      "Σ' αγαπώ", "Tá grá agam duit", "Mo ni fẹ́ràn rẹ", "Mina ngiyakuthanda",
-      "Me quiero mucho", "Do 'kesh"
+      "我爱你", "我愛你", "Kocham cię", "Miluji tě", "Ľúbim ťa",
+      "Szeretlek", "Te iubesc", "Volim te", "Ljubim te", "Те сакам",
+      "Обичам те", "Волим те", "Jag älskar dig", "Jeg elsker deg", "Rakastan sinua",
+      "Ik hou van jou", "Aš tave myliu", "Es tevi mīlu", "Ma armastan sind", "Aloha au ia 'oe",
+      "Anh yêu em", "Em yêu anh", "ฉันรักคุณ", "Aku cinta kamu", "Saya cinta kamu",
+      "Mahal kita", "Ngiyakuthanda", "أحبك", "بحبك", "אני אוהב אותך",
+      "मैं तुमसे प्यार करता हूँ", "मैं तुमसे प्यार करती हूँ", "நான் உன்னை காதலிக்கிறேன்", "నేను నిన్ను ప్రేమిస్తున్నాను", "ഞാൻ നിന്നെ സ്നേഹിക്കുന്നു",
+      "நான் உன்னை விரும்புகிறேன்", "तुझ्यावर प्रेम आहे", "હું તને પ્રેમ કરું છું", "ਮੈਂ ਤੈਨੂੰ ਪਿਆਰ ਕਰਦਾ ਹਾਂ", "আমি তোমাকে ভালোবাসি",
+      "Σ' αγαπώ", "Tá grá agam duit", "Mo ni fẹ́ràn rẹ", "Mina ngiyakuthanda", "Ke a go rata",
+      "Ndinokuda", "Nakupenda", "Ek is lief vir jou", "Ti vogghiu beni", "T'estimo",
+      "Maite zaitut", "Te quero", "Aroha ahau ki a koe", "Ka ʻaloha au iā ʻoe", "Ua aloha au iaʻoe",
+      "Nimekupenda", "Akeyi", "Mən səni sevirəm", "მე შენ მიყვარხარ", "Ես քեզ սիրում եմ",
+      "S'agapo", "Rwy'n dy garu di", "Mi lobi yu", "Do 'kesh", "Minä rakastan sinua"
     ];
 
     const edgePalette = ["#fda4af", "#fb7185", "#f43f5e", "#fecdd3"];
@@ -206,15 +224,46 @@
       return { x, y };
     }
 
-    function buildSvgHeart() {
+    function buildSvgHeart(w = 440, h = 420) {
+      const cx = w * 0.5;
+      const cy = h * 0.53;
+      const sx = (w * 0.44) / 16;
+      const sy = (h * 0.44) / 17;
+
       const pts = [];
-      for (let i = 0; i <= 180; i++) {
-        const t = (i / 180) * Math.PI * 2;
+      const normPts = [];
+      for (let i = 0; i <= 200; i++) {
+        const t = (i / 200) * Math.PI * 2;
         const p = heartPoint(t);
-        pts.push(`${i === 0 ? "M" : "L"}${p.x.toFixed(2)},${p.y.toFixed(2)}`);
+        const px = cx + p.x * sx;
+        const py = cy + p.y * sy;
+        pts.push(`${i === 0 ? "M" : "L"}${px.toFixed(2)},${py.toFixed(2)}`);
+        normPts.push(`${i === 0 ? "M" : "L"}${(px / w).toFixed(4)},${(py / h).toFixed(4)}`);
       }
       pts.push("Z");
+      normPts.push("Z");
+
+      const svg = document.getElementById("heart-glow");
+      svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
       document.getElementById("heart-path").setAttribute("d", pts.join(" "));
+      document.getElementById("heart-clip-d").setAttribute("d", normPts.join(" "));
+    }
+
+    // Проверка, что весь прямоугольник фразы лежит внутри кардиоиды
+    function isBoxInsideHeart(x, y, halfW, halfH, cx, cy, sx, sy, inset = 0.9) {
+      const corners = [
+        [x - halfW, y - halfH],
+        [x + halfW, y - halfH],
+        [x - halfW, y + halfH],
+        [x + halfW, y + halfH],
+        [x, y]
+      ];
+      return corners.every(([px, py]) => {
+        const nx = (px - cx) / (sx * 16 * inset);
+        const ny = -(py - cy) / (sy * 17 * inset) + 0.25;
+        const a = nx * nx + ny * ny - 0.58;
+        return (a * a * a - nx * nx * ny * ny * ny) <= 0.06;
+      });
     }
 
     function typeText(el, text, speed = 20) {
@@ -254,9 +303,10 @@
       const w = canvas.clientWidth;
       const h = canvas.clientHeight;
       const cx = w * 0.5;
-      const cy = h * 0.52;
-      const scaleX = w / 38;
-      const scaleY = h / 36;
+      const cy = h * 0.53;
+      const sx = (w * 0.44) / 16;
+      const sy = (h * 0.44) / 17;
+      buildSvgHeart(w, h);
 
       const placed = [];
       const nodes = [];
@@ -270,72 +320,53 @@
         return bag[bagIdx++];
       };
 
-      // 1. Плотный контур сердца (придаёт форму)
-      for (let i = 0; i < 64; i++) {
-        const t = (i / 64) * Math.PI * 2;
-        const p = heartPoint(t);
-        const x = cx + p.x * scaleX;
-        const y = cy + p.y * scaleY;
-        const text = nextPhrase();
-        const fontSize = Math.max(8, Math.min(11.5, 12.2 - text.length * 0.18));
-        const estWidth = text.length * fontSize * 0.52;
+      const stepY = 12;
+      const stepX = 12;
 
-        const overlap = placed.some(q =>
-          Math.hypot(q.x - x, q.y - y) < (q.w + estWidth) * 0.34
-        );
-        if (overlap) continue;
-
-        placed.push({ x, y, w: estWidth });
-        nodes.push({
-          x, y, text, fontSize,
-          color: edgePalette[i % edgePalette.length],
-          role: "edge",
-          order: i * 0.25
-        });
-      }
-
-      // 2. Внутренние концентрические слои до центра
-      const rings = [0.82, 0.64, 0.45, 0.26, 0.1];
-      rings.forEach((rScale, rIdx) => {
-        const count = Math.round(36 * rScale + 8);
-        for (let i = 0; i < count; i++) {
-          const t = (i / count) * Math.PI * 2 + rIdx * 0.35;
-          const p = heartPoint(t);
-          const x = cx + p.x * scaleX * rScale;
-          const y = cy + p.y * scaleY * rScale;
-          if (x < 10 || x > w - 10 || y < 10 || y > h - 10) continue;
-
+      for (let py = 16; py < h - 16; py += stepY) {
+        for (let px = 16; px < w - 16; px += stepX) {
           const text = nextPhrase();
-          const isCore = rIdx >= 3;
-          const fontSize = isCore
-            ? Math.max(9.5, Math.min(13, 13.5 - text.length * 0.16))
-            : Math.max(8, Math.min(11.5, 12 - text.length * 0.2));
-          const estWidth = text.length * fontSize * 0.52;
+          const isShort = text.length <= 8;
+          const fontSize = isShort ? 10.5 : Math.max(7.5, Math.min(10, 11.2 - text.length * 0.16));
+          const halfW = (text.length * fontSize * 0.31) + 2;
+          const halfH = fontSize * 0.55;
 
-          const overlap = placed.some(q =>
-            Math.abs(q.x - x) < (q.w + estWidth) * 0.45 &&
-            Math.abs(q.y - y) < 10.5
+          const x = px + (Math.random() - 0.5) * 4;
+          const y = py + (Math.random() - 0.5) * 4;
+
+          if (!isBoxInsideHeart(x, y, halfW, halfH, cx, cy, sx, sy, 0.96)) continue;
+
+          const overlap = placed.some(p =>
+            Math.abs(p.x - x) < (p.halfW + halfW) * 0.92 &&
+            Math.abs(p.y - y) < (p.halfH + halfH) * 0.95
           );
           if (overlap) continue;
 
-          placed.push({ x, y, w: estWidth });
-          const color = isCore
-            ? corePalette[Math.floor(Math.random() * corePalette.length)]
-            : midPalette[Math.floor(Math.random() * midPalette.length)];
+          placed.push({ x, y, halfW, halfH });
+
+          const dist = Math.hypot((x - cx) / sx, (y - cy) / sy);
+          const isCore = dist < 5.2;
+          const isEdge = dist > 11.5;
+
+          const color = isEdge
+            ? edgePalette[Math.floor(Math.random() * edgePalette.length)]
+            : isCore
+              ? corePalette[Math.floor(Math.random() * corePalette.length)]
+              : midPalette[Math.floor(Math.random() * midPalette.length)];
 
           nodes.push({
             x, y, text, fontSize, color,
             role: isCore ? "core" : "mid",
-            order: Math.hypot(x - cx, y - cy * 0.92) * 0.22
+            order: dist * 3.5 + Math.random() * 4
           });
         }
-      });
+      }
 
       nodes.sort((a, b) => a.order - b.order);
 
       nodes.forEach((n, idx) => {
         const el = document.createElement("div");
-        el.className = `word ${n.role === "core" ? "core" : ""} ${Math.random() < 0.22 ? "spark" : ""}`;
+        el.className = `word ${n.role === "core" ? "core" : ""} ${Math.random() < 0.2 ? "spark" : ""}`;
         el.textContent = n.text;
         el.style.left = `${n.x}px`;
         el.style.top = `${n.y}px`;
@@ -344,11 +375,11 @@
         el.style.animationDelay = `${(Math.random() * 2.5).toFixed(2)}s`;
         canvas.appendChild(el);
 
-        const delay = animateFromBoot ? idx * 14 : idx * 6;
+        const delay = animateFromBoot ? idx * 10 : idx * 5;
         setTimeout(() => el.classList.add("show"), delay);
       });
 
-      setTimeout(() => glow.classList.add("show"), animateFromBoot ? 350 : 80);
+      setTimeout(() => glow.classList.add("show"), animateFromBoot ? 300 : 60);
     }
 
     function launchHeart() {
